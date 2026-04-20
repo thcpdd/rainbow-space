@@ -1,4 +1,6 @@
-// 项目数据
+// ============================================
+// PROJECT DATA
+// ============================================
 const projects = [
     {
         name: "智能算法刷题平台",
@@ -150,218 +152,367 @@ const projects = [
     }
 ];
 
-// 语言颜色映射
-const languageColors = {
-    "Python": "bg-blue-100 text-blue-700",
-    "JavaScript": "bg-yellow-100 text-yellow-700",
-    "多语言": "bg-purple-100 text-purple-700"
-};
-
-// 技术栈颜色映射
-const techColors = [
-    "bg-gray-100 text-gray-700",
-    "bg-blue-50 text-blue-600",
-    "bg-green-50 text-green-600",
-    "bg-purple-50 text-purple-600",
-    "bg-pink-50 text-pink-600",
-    "bg-indigo-50 text-indigo-600",
-    "bg-orange-50 text-orange-600"
+// ============================================
+// TECH STACK CONFIG
+// ============================================
+const allTechStack = [
+    { name: "LangChain",      color: "tech-violet" },
+    { name: "LangGraph",      color: "tech-violet" },
+    { name: "FastAPI",         color: "tech-cyan"   },
+    { name: "Django",         color: "tech-green"  },
+    { name: "Vue.js",         color: "tech-green"  },
+    { name: "React",          color: "tech-cyan"   },
+    { name: "MySQL",          color: "tech-blue"   },
+    { name: "MongoDB",        color: "tech-green"  },
+    { name: "Redis",          color: "tech-red"    },
+    { name: "MinIO",          color: "tech-amber"  },
+    { name: "ElasticSearch",  color: "tech-amber"  },
+    { name: "Docker",         color: "tech-blue"   },
 ];
 
-// 渲染项目卡片
-function renderProjects() {
-    const container = document.getElementById('projects-container');
-    let html = '';
+const techColorMap = {};
+allTechStack.forEach(t => { techColorMap[t.name] = t.color; });
 
-    projects.forEach((project, index) => {
-        const langColor = languageColors[project.language] || "bg-gray-100 text-gray-700";
-        const techTags = project.techStack.map((tech, i) => {
-            const colorClass = techColors[i % techColors.length];
-            return `<span class="inline-block px-2 py-1 text-xs rounded ${colorClass}">${tech}</span>`;
-        }).join('');
+const defaultTechColors = ["tech-violet", "tech-cyan", "tech-pink", "tech-amber", "tech-blue", "tech-green", "tech-red", "tech-gray"];
 
-        // 项目logo
-        const logoHtml = project.logo ?
-            `<div class="my-4 flex justify-center">
-                <img src="${project.logo}" alt="${project.name}" class="h-16 w-auto object-contain rounded">
-            </div>` : '';
+// Language badge mapping
+const langClassMap = {
+    "Python": "lang-python",
+    "JavaScript": "lang-javascript",
+    "多语言": "lang-multilang"
+};
 
-        // 判断是否有项目图片
-        const hasImages = project.images && project.images.length > 0;
-        const detailButton = hasImages ?
-            `<button onclick="openProjectModal(${index})" class="w-full mt-3 px-4 py-2 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition font-medium">
-                项目展示 (${project.images.length}张图片)
-            </button>` : '';
+// ============================================
+// RENDER TECH STACK
+// ============================================
+function renderTechStack() {
+    const grid = document.getElementById('tech-grid');
+    if (!grid) return;
 
-        html += `
-            <div class="bg-white rounded-lg shadow-md overflow-hidden card-hover transition-all duration-300 flex flex-col">
-                ${logoHtml}
-                <div class="p-6 flex-1 flex flex-col">
-                    <div class="flex justify-between items-start mb-3">
-                        <h3 class="text-xl font-bold text-gray-900">${project.name}</h3>
-                        <div class="flex items-center text-yellow-500">
-                            <svg class="w-5 h-5 fill-current" viewBox="0 0 20 20">
-                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
-                            </svg>
-                            <span class="ml-1 text-sm font-semibold">${project.stars}</span>
-                        </div>
-                    </div>
-                    ${project.date ? `<p class="text-sm text-gray-500 mb-2">完成时间：${project.date}</p>` : ''}
-                    <p class="text-gray-600 mb-4 text-sm leading-relaxed flex-1 line-clamp-3">${project.description}</p>
-                    <div class="flex flex-wrap gap-2 mb-4">
-                        ${techTags}
-                    </div>
-                    ${detailButton}
-                    <div class="flex items-center justify-between mt-4 pt-4 border-t">
-                        <span class="inline-block px-3 py-1 text-xs rounded-full font-medium ${langColor}">${project.language}</span>
-                        <a href="${project.githubUrl}" target="_blank" class="inline-flex items-center text-blue-600 hover:text-blue-800 font-medium transition">
-                            <svg class="w-5 h-5 mr-1" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-                            GitHub
-                        </a>
-                    </div>
-                </div>
-            </div>
-        `;
-    });
-
-    container.innerHTML = html;
-}
-
-// 打开项目详情模态框
-function openProjectModal(projectIndex) {
-    const project = projects[projectIndex];
-    const techTags = project.techStack.map((tech, i) => {
-        const colorClass = techColors[i % techColors.length];
-        return `<span class="inline-block px-3 py-1 text-sm rounded ${colorClass}">${tech}</span>`;
+    const html = allTechStack.map((tech, i) => {
+        const delay = (i * 0.05).toFixed(2);
+        return `<span class="tech-tag ${tech.color}" style="animation-delay: ${delay}s">
+            <span class="dot"></span>
+            ${tech.name}
+        </span>`;
     }).join('');
 
-    const imagesGrid = project.images.map((img, i) =>
-        `<div class="relative group cursor-pointer" onclick="openImageModal('${img}')">
-            <img src="${img}" alt="${project.name} - 图片${i + 1}" class="w-full h-48 object-cover rounded-lg">
-            <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all flex items-center justify-center">
-                <svg class="w-12 h-12 text-white opacity-0 group-hover:opacity-100 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"></path>
-                </svg>
-            </div>
-        </div>`
-    ).join('');
+    grid.innerHTML = html;
+}
 
-    const modal = document.createElement('div');
-    modal.className = 'fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4';
-    modal.onclick = (e) => {
-        if (e.target === modal) modal.remove();
-    };
+// ============================================
+// RENDER PROJECT CARDS
+// ============================================
+function renderProjects() {
+    const container = document.getElementById('projects-container');
+    if (!container) return;
 
-    modal.innerHTML = `
-        <div class="bg-white rounded-lg max-w-5xl w-full max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
-            <div class="sticky top-0 bg-white border-b p-6 flex justify-between items-center">
-                <div>
-                    <h2 class="text-2xl font-bold text-gray-900">${project.name}</h2>
-                    ${project.date ? `<p class="text-sm text-gray-500 mt-1">完成时间：${project.date}</p>` : ''}
+    const html = projects.map((project, index) => {
+        const langClass = langClassMap[project.language] || 'lang-multilang';
+
+        // Tech mini tags
+        const miniTags = project.techStack.slice(0, 5).map((tech, i) => {
+            const color = techColorMap[tech] || defaultTechColors[i % defaultTechColors.length];
+            return `<span class="mini-tag ${color}">${tech}</span>`;
+        }).join('');
+
+        const logoHtml = project.logo
+            ? `<div class="project-logo-wrap">
+                    <img src="${project.logo}" alt="${project.name}">
+               </div>`
+            : `<div class="project-logo-wrap" style="font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; color: var(--accent-violet);">
+                    ${project.name.charAt(0)}
+               </div>`;
+
+        const starsHtml = project.stars > 0
+            ? `<div class="project-stars">
+                    <svg viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                    <span>${project.stars}</span>
+               </div>`
+            : '';
+
+        const galleryBtn = project.images && project.images.length > 0
+            ? `<button class="btn-gallery" onclick="openProjectModal(${index})">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                    项目展示 (${project.images.length}张)
+               </button>`
+            : '';
+
+        const animDelay = (index * 0.08).toFixed(2);
+
+        return `
+            <article class="project-card" style="animation-delay: ${animDelay}s">
+                <div class="project-card-top">
+                    ${logoHtml}
+                    ${starsHtml}
                 </div>
-                <button onclick="this.closest('.fixed').remove()" class="text-gray-500 hover:text-gray-700 transition">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                    </svg>
-                </button>
-            </div>
-            <div class="p-6">
-                <p class="text-gray-700 mb-6 leading-relaxed">${project.description}</p>
-                <div class="mb-6">
-                    <h3 class="text-lg font-semibold mb-3">技术栈</h3>
-                    <div class="flex flex-wrap gap-2">${techTags}</div>
+                <div class="project-card-body">
+                    <h3 class="project-name">${project.name}</h3>
+                    <p class="project-date">${project.date}</p>
+                    <p class="project-desc">${project.description}</p>
+                    <div class="project-tech">${miniTags}</div>
+                    ${galleryBtn}
                 </div>
-                <div>
-                    <h3 class="text-lg font-semibold mb-3">项目图片 (${project.images.length})</h3>
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        ${imagesGrid}
-                    </div>
-                </div>
-                <div class="mt-6 pt-6 border-t">
-                    <a href="${project.githubUrl}" target="_blank" class="inline-flex items-center px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium">
-                        <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-                        查看 GitHub 仓库
+                <div class="project-card-footer">
+                    <span class="lang-badge ${langClass}">${project.language}</span>
+                    <a href="${project.githubUrl}" target="_blank" class="btn-github">
+                        <svg viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                        GitHub
                     </a>
                 </div>
+            </article>
+        `;
+    }).join('');
+
+    container.innerHTML = html;
+
+    // Trigger scroll reveal for cards
+    observeCards();
+}
+
+// ============================================
+// SCROLL REVEAL
+// ============================================
+function initScrollReveal() {
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+}
+
+function observeCards() {
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.05, rootMargin: '0px 0px -30px 0px' });
+
+    document.querySelectorAll('.project-card').forEach((card, i) => {
+        card.style.animationDelay = `${i * 0.08}s`;
+        observer.observe(card);
+    });
+}
+
+// ============================================
+// MODAL
+// ============================================
+function openProjectModal(projectIndex) {
+    const project = projects[projectIndex];
+    if (!project) return;
+
+    const modalOverlay = document.getElementById('modal-overlay');
+    const modalTitle = document.getElementById('modal-title');
+    const modalBody = document.getElementById('modal-body');
+
+    modalTitle.textContent = project.name;
+
+    // Tech tags
+    const techTags = project.techStack.map((tech, i) => {
+        const color = techColorMap[tech] || defaultTechColors[i % defaultTechColors.length];
+        return `<span class="tech-tag ${color}"><span class="dot"></span>${tech}</span>`;
+    }).join('');
+
+    // Images grid
+    const imagesHtml = project.images && project.images.length > 0
+        ? `
+            <div class="modal-section-title">项目截图 (${project.images.length})</div>
+            <div class="modal-images-grid">
+                ${project.images.map(img => `
+                    <div class="modal-image-item" onclick="openLightbox('${img}')">
+                        <img src="${img}" alt="截图" loading="lazy">
+                        <div class="overlay-icon">
+                            <svg width="24" height="24" fill="none" stroke="white" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/></svg>
+                        </div>
+                    </div>
+                `).join('')}
             </div>
+        `
+        : '';
+
+    modalBody.innerHTML = `
+        ${project.date ? `<p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1.5rem; letter-spacing: 0.05em;">📅 ${project.date}</p>` : ''}
+        <p class="modal-desc">${project.description}</p>
+
+        <div class="modal-section-title">技术栈</div>
+        <div class="modal-tech-list">${techTags}</div>
+
+        ${imagesHtml}
+
+        <div style="padding-top: 1rem; border-top: 1px solid var(--glass-border);">
+            <a href="${project.githubUrl}" target="_blank" class="modal-cta">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                查看 GitHub 仓库
+            </a>
         </div>
     `;
 
-    document.body.appendChild(modal);
+    modalOverlay.classList.add('active');
+    document.body.style.overflow = 'hidden';
 }
 
-// 图片模态框（单张图片放大查看）
-function openImageModal(imgSrc) {
-    const modal = document.createElement('div');
-    modal.className = 'fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-[60] p-4';
-    modal.onclick = () => modal.remove();
-
-    const img = document.createElement('img');
-    img.src = imgSrc;
-    img.className = 'max-w-full max-h-full object-contain rounded-lg shadow-2xl';
-    img.onclick = (e) => e.stopPropagation();
-
-    modal.appendChild(img);
-    document.body.appendChild(modal);
+function closeModal() {
+    const modalOverlay = document.getElementById('modal-overlay');
+    modalOverlay.classList.remove('active');
+    document.body.style.overflow = '';
 }
 
-// 移动端菜单切换
+function openLightbox(imgSrc) {
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    lightboxImg.src = imgSrc;
+    lightbox.classList.add('active');
+}
+
+function closeLightbox() {
+    const lightbox = document.getElementById('lightbox');
+    lightbox.classList.remove('active');
+}
+
+// ============================================
+// STAR FIELD
+// ============================================
+function createStarField() {
+    const container = document.getElementById('star-field');
+    if (!container) return;
+
+    const count = Math.min(80, Math.floor(window.innerWidth * window.innerHeight / 15000));
+    const fragment = document.createDocumentFragment();
+
+    for (let i = 0; i < count; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        const size = Math.random() > 0.7 ? 3 : Math.random() > 0.5 ? 2 : 1;
+        star.style.cssText = `
+            left: ${Math.random() * 100}%;
+            top: ${Math.random() * 100}%;
+            width: ${size}px;
+            height: ${size}px;
+            --duration: ${(3 + Math.random() * 5).toFixed(1)}s;
+            --delay: ${(Math.random() * 5).toFixed(1)}s;
+            --max-opacity: ${(0.3 + Math.random() * 0.6).toFixed(2)};
+        `;
+        fragment.appendChild(star);
+    }
+
+    container.appendChild(fragment);
+}
+
+// ============================================
+// NAVBAR SCROLL EFFECT
+// ============================================
+function initNavbar() {
+    const navbar = document.getElementById('navbar');
+    let ticking = false;
+
+    window.addEventListener('scroll', () => {
+        if (!ticking) {
+            requestAnimationFrame(() => {
+                if (window.scrollY > 40) {
+                    navbar.classList.add('scrolled');
+                } else {
+                    navbar.classList.remove('scrolled');
+                }
+                ticking = false;
+            });
+            ticking = true;
+        }
+    });
+}
+
+// ============================================
+// MOBILE MENU
+// ============================================
 function initMobileMenu() {
     const btn = document.getElementById('mobile-menu-btn');
     const menu = document.getElementById('mobile-menu');
 
     btn.addEventListener('click', () => {
-        menu.classList.toggle('hidden');
+        menu.classList.toggle('active');
     });
 
-    // 点击菜单项后关闭菜单
-    const menuLinks = menu.querySelectorAll('a');
-    menuLinks.forEach(link => {
+    menu.querySelectorAll('a').forEach(link => {
         link.addEventListener('click', () => {
-            menu.classList.add('hidden');
+            menu.classList.remove('active');
         });
     });
 }
 
-// 平滑滚动优化
+// ============================================
+// MODAL EVENT LISTENERS
+// ============================================
+function initModalEvents() {
+    const overlay = document.getElementById('modal-overlay');
+    const closeBtn = document.getElementById('modal-close');
+    const lightbox = document.getElementById('lightbox');
+    const lightboxClose = document.getElementById('lightbox-close');
+
+    closeBtn.addEventListener('click', closeModal);
+    overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) closeModal();
+    });
+
+    lightboxClose.addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) closeLightbox();
+    });
+
+    // ESC key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeLightbox();
+            closeModal();
+        }
+    });
+}
+
+// ============================================
+// SMOOTH SCROLL
+// ============================================
 function initSmoothScroll() {
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function (e) {
             e.preventDefault();
             const target = document.querySelector(this.getAttribute('href'));
             if (target) {
-                const offsetTop = target.offsetTop - 64; // 减去导航栏高度
-                window.scrollTo({
-                    top: offsetTop,
-                    behavior: 'smooth'
-                });
+                const offset = 72;
+                const top = target.getBoundingClientRect().top + window.pageYOffset - offset;
+                window.scrollTo({ top, behavior: 'smooth' });
             }
         });
     });
 }
 
-// 导航栏滚动效果
-function initNavbarScroll() {
-    const nav = document.querySelector('nav');
-    let lastScroll = 0;
-
-    window.addEventListener('scroll', () => {
-        const currentScroll = window.pageYOffset;
-
-        if (currentScroll > 100) {
-            nav.classList.add('shadow-md');
-        } else {
-            nav.classList.remove('shadow-md');
-        }
-
-        lastScroll = currentScroll;
+// ============================================
+// ============================================
+// FOOTER QR LIGHTBOX
+// ============================================
+function initFooterQR() {
+    document.querySelectorAll('.qr-item img').forEach(img => {
+        img.style.cursor = 'pointer';
+        img.addEventListener('click', () => openLightbox(img.src));
     });
 }
 
-// 页面加载完成后初始化
+// ============================================
+// INIT
+// ============================================
 document.addEventListener('DOMContentLoaded', () => {
+    renderTechStack();
     renderProjects();
+    initScrollReveal();
+    initNavbar();
     initMobileMenu();
+    initModalEvents();
     initSmoothScroll();
-    initNavbarScroll();
+    createStarField();
+    initFooterQR();
 });
