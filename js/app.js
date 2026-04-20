@@ -3,6 +3,20 @@
 // ============================================
 const projects = [
     {
+        name: "AI超级运维智能体",
+        description: "Auperator 是⼀个基于 DeepAgents 架构的智能运维系统，能够⾃动监控 Web 应⽤、收集⽇志、智能分析并修复问题，最终通过提交 PR 完成闭环修复。",
+        stars: 0,
+        language: "多语言",
+        techStack: ["LangChain", "DeepAgents", "FastAPI", "Qdrant", "LangFuse", "Redis", "React", "Shadcn-ui"],
+        githubUrl: "https://github.com/thcpdd/auperator",
+        date: "2026年4月12日",
+        logo: "images/project-images/auperator.png",
+        images: [
+            "images/project-images/auperator-images/1.png",
+            "images/project-images/auperator-images/2.png",
+        ]
+    },
+    {
         name: "智能算法刷题平台",
         description: "团队协作开发项目，基于LangChain与LangGraph构建的智能算法在线刷题平台。系统可通过分析用户数据得到用户画像，并结合知识图谱进而个性化地将合适的算法题目推送给合适的用户。",
         stars: 0,
